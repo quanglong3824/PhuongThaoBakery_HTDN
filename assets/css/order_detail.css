@@ -1,0 +1,275 @@
+/* Order Detail Specific Styles */
+
+/* Order Header status */
+.order-header-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px dashed rgba(0,0,0,0.1);
+}
+
+.order-id-large {
+    font-family: 'Quicksand', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--text-color);
+}
+
+.order-meta {
+    color: #666;
+    font-size: 0.95rem;
+}
+
+/* Timeline Stepper */
+.order-timeline {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    margin: 40px 0 50px;
+    padding: 0 20px;
+}
+
+.timeline-track {
+    position: absolute;
+    top: 15px;
+    left: 40px;
+    right: 40px;
+    height: 4px;
+    background: #e0e0e0;
+    z-index: 0;
+    border-radius: 4px;
+}
+
+.timeline-progress {
+    position: absolute;
+    top: 15px;
+    left: 40px;
+    height: 4px;
+    background: var(--accent-color);
+    z-index: 0;
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.timeline-step {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 80px;
+    text-align: center;
+}
+
+.step-icon {
+    width: 35px;
+    height: 35px;
+    background: white;
+    border: 3px solid #e0e0e0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    color: #bbb;
+    font-size: 0.9rem;
+    transition: all 0.3s;
+}
+
+.timeline-step.completed .step-icon {
+    border-color: var(--accent-color);
+    background: var(--accent-color);
+    color: white;
+}
+
+.timeline-step.active .step-icon {
+    border-color: var(--accent-color);
+    background: white;
+    color: var(--accent-color);
+    box-shadow: 0 0 0 4px rgba(177, 156, 217, 0.2);
+}
+
+.step-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #888;
+}
+
+.timeline-step.completed .step-label,
+.timeline-step.active .step-label {
+    color: var(--text-color);
+}
+
+.step-time {
+    font-size: 0.75rem;
+    color: #aaa;
+    margin-top: 3px;
+}
+
+/* Order Info Grid */
+.order-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+.info-box h3 {
+    font-size: 1.1rem;
+    margin-bottom: 15px;
+    color: var(--accent-color);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.info-content p {
+    margin-bottom: 8px;
+    color: #555;
+    font-size: 0.95rem;
+}
+
+/* Product List */
+.order-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.order-items-table th {
+    text-align: left;
+    padding: 15px;
+    border-bottom: 2px solid rgba(0,0,0,0.05);
+    color: #666;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.order-items-table td {
+    padding: 15px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    vertical-align: middle;
+}
+
+.item-info {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.item-img {
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    object-fit: cover;
+}
+
+.item-meta {
+    font-size: 0.85rem;
+    color: #888;
+}
+
+/* Summary Footer */
+.order-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding-top: 20px;
+}
+
+.order-actions {
+    display: flex;
+    gap: 15px;
+}
+
+.btn-cancel {
+    background: white;
+    border: 1px solid #ff6b6b;
+    color: #ff6b6b;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.btn-cancel:hover {
+    background: #ff6b6b;
+    color: white;
+}
+
+.order-totals {
+    width: 300px;
+}
+
+.total-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    color: #555;
+}
+
+.total-row.final {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent-color);
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px dashed rgba(0,0,0,0.1);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .order-header-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+    }
+
+    .order-header-card > div:last-child {
+        align-self: flex-start; /* Ensure 'Need help' button aligns left on mobile */
+    }
+
+    .order-info-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    /* Improve Timeline on Mobile */
+    .order-timeline {
+        overflow-x: auto;
+        padding-bottom: 20px;
+        justify-content: flex-start; /* Allow scroll if content needs it */
+        gap: 20px; /* Space between steps */
+    }
+    
+    .timeline-track, .timeline-progress {
+        display: none; /* Hide lines on mobile as they may break layout */
+    }
+
+    .timeline-step {
+        width: auto;
+        min-width: 80px; /* Minimum width for steps */
+    }
+    
+    .order-footer {
+        flex-direction: column-reverse; /* Put totals on top, actions on bottom */
+        gap: 30px;
+    }
+    
+    .order-totals {
+        width: 100%;
+    }
+
+    .order-actions {
+        width: 100%;
+        justify-content: space-between; /* Spread buttons */
+    }
+
+    /* Table Scroll */
+    .order-items-table {
+        display: block;
+        overflow-x: auto; /* Enable horizontal scroll */
+        white-space: nowrap;
+    }
+}
