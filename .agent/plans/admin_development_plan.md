@@ -1,4 +1,4 @@
-# Kế hoạch phát triển Admin Panel - PhuongThaoBakery
+# Kế hoạch phát triển Admin Panel - MauBakery
 
 Dựa trên cấu trúc cơ sở dữ liệu và tài liệu thiết kế đã có, dưới đây là lộ trình phát triển chi tiết cho trang quản trị (Admin Panel).
 

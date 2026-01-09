@@ -3,7 +3,7 @@
 define('DB_HOST', 'localhost');
 define('DB_USER', 'root');     // Default XAMPP user
 define('DB_PASS', '');         // Default XAMPP password (empty)
-define('DB_NAME', 'PhuongThaoBakery');
+define('DB_NAME', 'MauBakery');
 define('DB_CHARSET', 'utf8mb4');
 
 try {
