@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard - PhuongThaoBakery</title>
+    <title>Admin Dashboard - Mâu Bakery</title>
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
@@ -362,7 +362,7 @@
     <!-- Sidebar -->
     <aside class="sidebar">
         <div class="brand">
-            <i class="fas fa-birthday-cake"></i> PT Bakery Admin
+            <i class="fas fa-birthday-cake"></i> Mâu Bakery Admin
         </div>
 
         <nav class="menu">

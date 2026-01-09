@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PhuongThaoBakery - Tiệm Bánh Ngọt Ngào</title>
+    <title>Mâu Bakery - Tiệm Bánh Ngọt Ngào</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +29,7 @@
         <div class="container top-bar-content">
             <div class="top-bar-left">
                 <span><i class="fas fa-phone-alt"></i> 090 123 4567</span>
-                <span><i class="fas fa-envelope"></i> hello@PhuongThaoBakery.com</span>
+                <span><i class="fas fa-envelope"></i> hello@maubakery.com</span>
             </div>
             <div class="top-bar-right">
                 <a href="#">Trợ giúp</a>
@@ -46,7 +46,7 @@
         <div class="container">
             <nav class="glass-panel" style="padding: 15px 30px; border-radius: 50px;">
                 <div class="logo">
-                    <i class="fas fa-birthday-cake"></i> PhuongThaoBakery
+                    <i class="fas fa-birthday-cake"></i> Mâu Bakery
                 </div>
 
                 <?php

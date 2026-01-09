@@ -5,7 +5,7 @@
             <h1 class="section-title" style="margin-bottom: 20px;">Câu Chuyện Của Chúng Tôi</h1>
             <p style="max-width: 700px; margin: 0 auto; font-size: 1.1rem; line-height: 1.8;">
                 Khởi đầu từ một căn bếp nhỏ với niềm đam mê bất tận dành cho hương vị ngọt ngào.
-                PhuongThaoBakery không chỉ bán bánh, chúng tôi gửi gắm hạnh phúc vào từng lớp kem mềm mịn.
+                Mâu Bakery không chỉ bán bánh, chúng tôi gửi gắm hạnh phúc vào từng lớp kem mềm mịn.
             </p>
         </div>
         <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; opacity: 0.1;">

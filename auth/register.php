@@ -78,7 +78,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Đăng Ký - PhuongThaoBakery</title>
+    <title>Đăng Ký - Mâu Bakery</title>
     <!-- Use same CSS as Login -->
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
@@ -200,7 +200,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     <div class="login-container">
         <div class="logo-area">
-            <i class="fas fa-birthday-cake"></i> PhuongThaoBakery
+            <i class="fas fa-birthday-cake"></i> Mâu Bakery
         </div>
         <h3 style="text-align: center; margin-bottom: 20px; color: #444;">Đăng Ký Thành Viên</h3>
 

@@ -47,13 +47,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'export_db') {
-        $filename = 'backup_ptbakery_' . date('Y-m-d_H-i') . '.sql';
+        $filename = 'backup_maubakery_' . date('Y-m-d_H-i') . '.sql';
         header('Content-Type: application/sql');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
 
         // Initial SQL
-        echo "-- Database Backup: PT Bakery\n";
-        echo "-- Date: " . date('Y-m-d H:i:s') . "\n\n";
+        echo "-- Database Backup: Mâu Bakery\n";
+        echo "-- Date: " . date('Y-m-d H:i:s') . "\n";
+        echo "-- Exported by: " . $_SESSION['username'] . "\n\n";
+
+        // Create Database if not exists
+        echo "CREATE DATABASE IF NOT EXISTS `" . DB_NAME . "` CHARACTER SET " . DB_CHARSET . " COLLATE " . DB_CHARSET . "_general_ci;\n";
+        echo "USE `" . DB_NAME . "`;\n\n";
+
         echo "SET FOREIGN_KEY_CHECKS=0;\n\n";
 
         $tables = $conn->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN);

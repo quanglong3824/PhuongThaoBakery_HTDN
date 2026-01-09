@@ -53,7 +53,7 @@
                     </div>
                     <div class="contact-details">
                         <h4>Email:</h4>
-                        <p>hello@PhuongThaoBakery.com</p>
+                        <p>hello@maubakery.com</p>
                     </div>
                 </div>
 
@@ -80,7 +80,7 @@
             <div class="glass-panel" style="padding: 40px;">
                 <h3 style="margin-bottom: 30px;">Gửi Tin Nhắn</h3>
                 <form action="" method="POST">
-                    
+
                     <?php if (isset($_SESSION['user_id'])): ?>
                         <!-- Logged In State -->
                         <div class="logged-in-alert">

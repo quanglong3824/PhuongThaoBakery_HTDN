@@ -17,7 +17,7 @@ if (isset($conn)) {
     <section class="hero container">
         <div class="hero-content">
             <h1 class="hero-title">Vị Ngọt <br> <span>Hạnh Phúc</span></h1>
-            <p class="hero-desc">Chào mừng đến với PhuongThaoBakery. Chúng tôi tạo ra những chiếc bánh kem thủ công
+            <p class="hero-desc">Chào mừng đến với Mâu Bakery. Chúng tôi tạo ra những chiếc bánh kem thủ công
                 tuyệt hảo, đánh thức mọi giác quan của bạn.</p>
             <div class="hero-btns">
                 <a href="#menu" class="btn-glass"
