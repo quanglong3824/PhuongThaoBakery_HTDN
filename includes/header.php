@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="stylesheet" href="assets/css/hero_enhanced.css">
     <link rel="stylesheet" href="assets/css/responsive.css">
+    <link rel="stylesheet" href="assets/css/cart_badge.css">
 </head>
 
 <body>
@@ -113,15 +114,25 @@
                     <div class="user-actions">
                         <?php if (isset($_SESSION['user_id'])): ?>
                             <div style="display: flex; align-items: center; gap: 15px;">
+                                <?php
+                                $cart_count = 0;
+                                if (isset($_SESSION['cart'])) {
+                                    foreach ($_SESSION['cart'] as $item) {
+                                        $cart_count += $item['quantity'];
+                                    }
+                                }
+                                ?>
                                 <a href="index.php?page=cart" class="icon-link shopping-cart-icon">
                                     <i class="fas fa-shopping-cart"></i>
-                                    <span class="cart-badge">0</span>
+                                    <span class="cart-badge"><?php echo $cart_count; ?></span>
                                 </a>
 
                                 <!-- Authenticated User Dropdown -->
                                 <div class="user-dropdown-group" style="position: relative;">
-                                    <a href="#" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-color);">
-                                        <div style="width: 35px; height: 35px; background: var(--accent-color); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem;">
+                                    <a href="#"
+                                        style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-color);">
+                                        <div
+                                            style="width: 35px; height: 35px; background: var(--accent-color); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem;">
                                             <i class="fas fa-user"></i>
                                         </div>
                                         <span style="font-size: 0.9rem; font-weight: 600;" class="hide-on-mobile">
@@ -129,7 +140,7 @@
                                         </span>
                                         <i class="fas fa-chevron-down" style="font-size: 0.7rem; color: #aaa;"></i>
                                     </a>
-                                    
+
                                     <ul class="dropdown-menu user-menu">
                                         <li>
                                             <a href="index.php?page=profile">
@@ -141,7 +152,8 @@
                                                 <i class="fas fa-shopping-bag"></i> Đơn mua
                                             </a>
                                         </li>
-                                        <li style="border-top: 1px solid rgba(0,0,0,0.05); margin-top: 5px; padding-top: 5px;">
+                                        <li
+                                            style="border-top: 1px solid rgba(0,0,0,0.05); margin-top: 5px; padding-top: 5px;">
                                             <a href="auth/logout.php" style="color: #e74c3c;">
                                                 <i class="fas fa-sign-out-alt"></i> Đăng xuất
                                             </a>
@@ -150,9 +162,17 @@
                                 </div>
                             </div>
                         <?php else: ?>
+                            <?php
+                            $cart_count = 0;
+                            if (isset($_SESSION['cart'])) {
+                                foreach ($_SESSION['cart'] as $item) {
+                                    $cart_count += $item['quantity'];
+                                }
+                            }
+                            ?>
                             <a href="index.php?page=cart" class="icon-link shopping-cart-icon">
                                 <i class="fas fa-shopping-cart"></i>
-                                <span class="cart-badge">0</span>
+                                <span class="cart-badge"><?php echo $cart_count; ?></span>
                             </a>
                             <a href="auth/login.php" class="btn-login"
                                 style="margin-left: 15px; padding: 5px 15px; color: white; background: var(--accent-color); border-radius: 15px; text-decoration: none; font-size: 0.9rem;">

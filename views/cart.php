@@ -1,22 +1,9 @@
 <?php
-// Mock Cart Data
+// views/cart.php
+
+// Ensure cart session exists
 if (!isset($_SESSION['cart'])) {
-    $_SESSION['cart'] = [
-        [
-            'id' => 1,
-            'name' => 'Dâu Tây Kem Tươi',
-            'price' => 350000,
-            'image' => 'https://plus.unsplash.com/premium_photo-1672192166373-3112bd260384?q=80&w=600&auto=format&fit=crop',
-            'quantity' => 1
-        ],
-        [
-            'id' => 2,
-            'name' => 'Socola Hạnh Nhân',
-            'price' => 420000,
-            'image' => 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?q=80&w=600&auto=format&fit=crop',
-            'quantity' => 2
-        ]
-    ];
+    $_SESSION['cart'] = [];
 }
 
 $cart_items = $_SESSION['cart'];
@@ -27,9 +14,7 @@ foreach ($cart_items as $item) {
 $shipping = 30000;
 $total = $subtotal + $shipping;
 
-// Mock Login State for UI testing (Change to true/false to test)
-// In reality, check if(isset($_SESSION['user']))
-$is_logged_in = isset($_SESSION['user']);
+$is_logged_in = isset($_SESSION['user_id']); // Check actual session
 ?>
 
 <div class="container mt-2 mb-2">
@@ -45,13 +30,6 @@ $is_logged_in = isset($_SESSION['user']);
                 viên.</span>
             <a href="auth/login.php" class="btn-glass"
                 style="padding: 5px 15px; font-size: 0.9rem; background: rgba(255,255,255,0.6);">Đăng nhập ngay</a>
-        </div>
-    <?php else: ?>
-        <!-- State: Logged In Welcome -->
-        <div class="glass-panel"
-            style="padding: 15px; margin-bottom: 20px; background: rgba(177, 156, 217, 0.2); border-color: var(--accent-color); display: flex; align-items: center;">
-            <span><i class="fas fa-user-check"></i> Chào mừng trở lại! Bạn có <strong>350</strong> điểm tích lũy có thể sử
-                dụng (Giảm 35.000đ).</span>
         </div>
     <?php endif; ?>
 
@@ -76,9 +54,9 @@ $is_logged_in = isset($_SESSION['user']);
                                 <th style="width: 50px;"></th>
                             </tr>
                         </thead>
-                        <tbody>
-                            <?php foreach ($cart_items as $item): ?>
-                                <tr style="border-bottom: 1px solid rgba(0,0,0,0.05);">
+                        <tbody id="cart-table-body">
+                            <?php foreach ($cart_items as $index => $item): ?>
+                                <tr style="border-bottom: 1px solid rgba(0,0,0,0.05);" data-index="<?php echo $index; ?>">
                                     <td style="padding: 20px 0; display: flex; align-items: center; gap: 15px;">
                                         <img src="<?php echo $item['image']; ?>"
                                             style="width: 80px; height: 80px; border-radius: 10px; object-fit: cover;">
@@ -86,6 +64,9 @@ $is_logged_in = isset($_SESSION['user']);
                                             <h4 style="margin-bottom: 5px;">
                                                 <?php echo $item['name']; ?>
                                             </h4>
+                                            <?php if (isset($item['size'])): ?>
+                                                <small style="color: #666;">Size: <?php echo $item['size']; ?></small><br>
+                                            <?php endif; ?>
                                             <span style="color: #888;">
                                                 <?php echo number_format($item['price'], 0, ',', '.'); ?>đ
                                             </span>
@@ -95,10 +76,15 @@ $is_logged_in = isset($_SESSION['user']);
                                         <div
                                             style="display: inline-flex; align-items: center; background: rgba(255,255,255,0.5); border-radius: 20px; padding: 5px;">
                                             <button
+                                                onclick="updateCart(<?php echo $index; ?>, <?php echo $item['quantity'] - 1; ?>)"
                                                 style="width: 30px; height: 30px; border: none; background: transparent; cursor: pointer;">-</button>
+
                                             <input type="number" value="<?php echo $item['quantity']; ?>"
-                                                style="width: 40px; text-align: center; border: none; background: transparent; outline: none; font-weight: 600;">
+                                                style="width: 40px; text-align: center; border: none; background: transparent; outline: none; font-weight: 600;"
+                                                readonly>
+
                                             <button
+                                                onclick="updateCart(<?php echo $index; ?>, <?php echo $item['quantity'] + 1; ?>)"
                                                 style="width: 30px; height: 30px; border: none; background: transparent; cursor: pointer;">+</button>
                                         </div>
                                     </td>
@@ -106,7 +92,8 @@ $is_logged_in = isset($_SESSION['user']);
                                         <?php echo number_format($item['price'] * $item['quantity'], 0, ',', '.'); ?>đ
                                     </td>
                                     <td style="padding: 20px 0; text-align: right;">
-                                        <button style="background: none; border: none; color: #ff6b6b; cursor: pointer;"><i
+                                        <button onclick="removeFromCart(<?php echo $index; ?>)"
+                                            style="background: none; border: none; color: #ff6b6b; cursor: pointer;"><i
                                                 class="fas fa-trash-alt"></i></button>
                                     </td>
                                 </tr>
@@ -143,12 +130,7 @@ $is_logged_in = isset($_SESSION['user']);
 
                     <!-- Logged In Only: Discount Points -->
                     <?php if ($is_logged_in): ?>
-                        <div
-                            style="display: flex; justify-content: space-between; margin-bottom: 15px; color: var(--accent-color);">
-                            <span><input type="checkbox" id="use_points"> <label for="use_points">Sử dụng điểm (350
-                                    điểm)</label></span>
-                            <strong>-35.000đ</strong>
-                        </div>
+                        <!-- Temporarily hidden logic for points -->
                     <?php endif; ?>
 
                     <div style="border-top: 2px dashed rgba(0,0,0,0.1); margin: 20px 0;"></div>
@@ -160,20 +142,55 @@ $is_logged_in = isset($_SESSION['user']);
                         </strong>
                     </div>
 
-                    <?php if ($is_logged_in): ?>
-                        <a href="index.php?page=checkout" class="btn-glass btn-primary"
-                            style="width: 100%; text-align: center; border: none;">Tiến Hành Thanh Toán</a>
-                    <?php else: ?>
-                        <a href="auth/login.php" class="btn-glass"
-                            style="width: 100%; text-align: center; background: #666; color: white; border: none; margin-bottom: 10px;">Đăng
-                            Nhập Để Thanh Toán</a>
-                        <p style="text-align: center; font-size: 0.85rem; margin-top: 10px;">Hoặc <a
-                                href="index.php?page=checkout&guest=true"
-                                style="text-decoration: underline; color: var(--accent-color);">Mua hàng không cần tài khoản</a>
-                        </p>
-                    <?php endif; ?>
+                    <a href="index.php?page=checkout" class="btn-glass btn-primary"
+                        style="width: 100%; text-align: center; border: none; display: block;">Tiến Hành Thanh Toán</a>
                 </div>
             </div>
         </div>
     <?php endif; ?>
 </div>
+
+<script>
+    function updateCart(index, newQuantity) {
+        if (newQuantity < 1) {
+            if (!confirm('Bạn có muốn xóa sản phẩm này khỏi giỏ hàng?')) return;
+            removeFromCart(index);
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('action', 'update_cart');
+        formData.append('index', index);
+        formData.append('quantity', newQuantity);
+
+        fetch('index.php?page=cart_action', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    location.reload(); // Reload to update totals simply
+                }
+            });
+    }
+
+    function removeFromCart(index) {
+        if (!confirm('Xác nhận xóa sản phẩm này?')) return;
+
+        const formData = new FormData();
+        formData.append('action', 'remove_from_cart');
+        formData.append('index', index);
+
+        fetch('index.php?page=cart_action', {
+            method: 'POST',
+            body: formData
+        })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    location.reload();
+                }
+            });
+    }
+</script>

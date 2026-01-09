@@ -4,11 +4,16 @@ session_start();
 // Include Database Config (Will implement later)
 require_once 'config/db.php';
 
-// Include Header
-include 'includes/header.php';
-
 // Routing Logic
 $page = isset($_GET['page']) ? $_GET['page'] : 'home';
+
+// Lists of pages that do not need Header/Footer (Actions/Controllers)
+$no_layout_pages = ['cart_action', 'process_checkout'];
+
+// Include Header only if not an action page
+if (!in_array($page, $no_layout_pages)) {
+    include 'includes/header.php';
+}
 
 switch ($page) {
     case 'home':
@@ -65,11 +70,23 @@ switch ($page) {
     case 'favorites':
         include 'views/favorites.php';
         break;
+
+    // --- Controller Actions ---
+    case 'cart_action':
+        include 'controllers/CartController.php';
+        break;
+    case 'process_checkout':
+        include 'controllers/OrderController.php';
+        break;
+
     default:
         include 'views/home.php';
         break;
 }
 
 // Include Footer
-include 'includes/footer.php';
+// Include Footer only if not an action page
+if (!in_array($page, $no_layout_pages)) {
+    include 'includes/footer.php';
+}
 ?>

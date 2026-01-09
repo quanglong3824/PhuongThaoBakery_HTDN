@@ -34,6 +34,18 @@ if (isset($conn) && $id > 0) {
         $stmt_rel = $conn->prepare("SELECT * FROM products WHERE category_id = :cat_id AND id != :id AND is_active = 1 LIMIT 4");
         $stmt_rel->execute(['cat_id' => $product['category_id'], 'id' => $id]);
         $related_products = $stmt_rel->fetchAll();
+
+        // 5. Fetch Reviews
+        $stmt_reviews = $conn->prepare("
+            SELECT r.*, u.full_name, u.avatar 
+            FROM reviews r 
+            JOIN users u ON r.user_id = u.id 
+            WHERE r.product_id = :pid AND r.is_active = 1 
+            ORDER BY r.created_at DESC
+        ");
+        $stmt_reviews->execute(['pid' => $id]);
+        $reviews = $stmt_reviews->fetchAll();
+        $review_count = count($reviews);
     }
 }
 
@@ -88,6 +100,11 @@ if (!$product) {
 
             <!-- Right Column: Info & Actions -->
             <div class="product-info">
+                <input type="hidden" id="product-id" value="<?php echo $product['id']; ?>">
+                <input type="hidden" id="product-name" value="<?php echo htmlspecialchars($product['name']); ?>">
+                <input type="hidden" id="product-image"
+                    value="<?php echo !empty($images) ? $images[0] : 'assets/images/default-cake.jpg'; ?>">
+
                 <h1>
                     <?php echo $product['name']; ?>
                 </h1>
@@ -170,7 +187,9 @@ if (!$product) {
             <div class="tabs-header">
                 <button class="tab-btn active" data-tab="desc">Chi Tiết Sản Phẩm</button>
                 <button class="tab-btn" data-tab="ingredients">Thành Phần</button>
-                <button class="tab-btn" data-tab="reviews">Đánh Giá (125)</button>
+                <button class="tab-btn" data-tab="reviews">Đánh Giá (
+                    <?php echo isset($review_count) ? $review_count : 0; ?>)
+                </button>
             </div>
 
             <div class="tab-content active" id="desc">
@@ -182,10 +201,41 @@ if (!$product) {
             </div>
 
             <div class="tab-content" id="reviews">
-                <!-- Mock Review -->
-                <div style="padding: 20px; text-align: center; color: #888;">
-                    Chưa có đánh giá nào.
-                </div>
+                <?php if (empty($reviews)): ?>
+                    <div style="padding: 30px; text-align: center; color: #888;">
+                        <i class="far fa-comment-dots" style="font-size: 2rem; margin-bottom: 10px; color: #ddd;"></i>
+                        <p>Chưa có đánh giá nào cho sản phẩm này.</p>
+                    </div>
+                <?php else: ?>
+                    <div class="review-list">
+                        <?php foreach ($reviews as $rv): ?>
+                            <div class="review-item"
+                                style="border-bottom: 1px solid #eee; padding: 20px 0; display: flex; gap: 20px;">
+                                <img src="<?php echo !empty($rv['avatar']) ? $rv['avatar'] : 'https://ui-avatars.com/api/?name=' . urlencode($rv['full_name']); ?>"
+                                    alt="Avatar" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+
+                                <div class="review-content" style="flex: 1;">
+                                    <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
+                                        <h4 style="font-size: 1rem; font-weight: 700; color: #444;">
+                                            <?php echo htmlspecialchars($rv['full_name']); ?></h4>
+                                        <span
+                                            style="font-size: 0.85rem; color: #999;"><?php echo date('d/m/Y', strtotime($rv['created_at'])); ?></span>
+                                    </div>
+
+                                    <div class="stars" style="color: #FFD700; font-size: 0.9rem; margin-bottom: 8px;">
+                                        <?php for ($i = 1; $i <= 5; $i++): ?>
+                                            <i class="<?php echo $i <= $rv['rating'] ? 'fas' : 'far'; ?> fa-star"></i>
+                                        <?php endfor; ?>
+                                    </div>
+
+                                    <p style="color: #666; line-height: 1.5; font-size: 0.95rem;">
+                                        <?php echo nl2br(htmlspecialchars($rv['comment'])); ?>
+                                    </p>
+                                </div>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
     </div>

@@ -242,31 +242,49 @@ require_once 'controllers/ProfileController.php';
                         <tbody>
                             <?php foreach ($orders as $order): ?>
                                 <tr>
-                                    <td style="font-weight: 600; color: var(--accent-color);">#
-                                        <?php echo $order['id']; ?>
+                                    <td style="font-weight: 600; color: var(--accent-color);">
+                                        <?php echo $order['order_code']; ?>
                                     </td>
                                     <td>
-                                        <?php echo $order['date']; ?>
+                                        <?php echo date('d/m/Y', strtotime($order['created_at'])); ?>
                                     </td>
                                     <td>
-                                        <?php echo $order['items']; ?>
+                                        <!-- Simplified Item Count -->
+                                        <span>Xem chi tiết</span>
                                     </td>
                                     <td style="font-weight: 700;">
-                                        <?php echo number_format($order['total'], 0, ',', '.'); ?>đ
+                                        <?php echo number_format($order['total_amount'], 0, ',', '.'); ?>đ
                                     </td>
                                     <td>
                                         <?php
                                         $status_label = '';
-                                        if ($order['status'] == 'pending')
-                                            $status_label = 'Đang xử lý';
-                                        elseif ($order['status'] == 'shipping')
-                                            $status_label = 'Đang giao';
-                                        elseif ($order['status'] == 'completed')
-                                            $status_label = 'Hoàn thành';
-                                        elseif ($order['status'] == 'cancelled')
-                                            $status_label = 'Đã hủy';
+                                        $bg_class = '';
+                                        switch ($order['status']) {
+                                            case 'pending':
+                                                $status_label = 'Đang xử lý';
+                                                $bg_class = 'pending';
+                                                break;
+                                            case 'confirmed':
+                                                $status_label = 'Đã xác nhận';
+                                                $bg_class = 'confirmed';
+                                                break;
+                                            case 'shipping':
+                                                $status_label = 'Đang giao';
+                                                $bg_class = 'shipping';
+                                                break;
+                                            case 'completed':
+                                                $status_label = 'Hoàn thành';
+                                                $bg_class = 'completed';
+                                                break;
+                                            case 'cancelled':
+                                                $status_label = 'Đã hủy';
+                                                $bg_class = 'cancelled';
+                                                break;
+                                            default:
+                                                $status_label = $order['status'];
+                                        }
                                         ?>
-                                        <span class="status-badge status-<?php echo $order['status']; ?>">
+                                        <span class="status-badge status-<?php echo $bg_class; ?>">
                                             <?php echo $status_label; ?>
                                         </span>
                                     </td>

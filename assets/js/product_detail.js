@@ -45,24 +45,18 @@ document.addEventListener('DOMContentLoaded', function() {
     // 3. Size Selection Logic
     const sizeBtns = document.querySelectorAll('.size-btn');
     const priceDisplay = document.getElementById('price-display');
-    const basePrice = parseInt(priceDisplay.getAttribute('data-base-price'));
+    // Ensure we start with a selected price if sizes exist
+    let currentPrice = priceDisplay ? parseInt(priceDisplay.innerText.replace(/\D/g, '')) : 0;
     
     sizeBtns.forEach(btn => {
         btn.addEventListener('click', function() {
-            // Remove active class from all
             sizeBtns.forEach(b => b.classList.remove('active'));
-            // Add active to clicked
             this.classList.add('active');
             
-            // Update Price based on size
             const newPrice = parseInt(this.getAttribute('data-price'));
+            currentPrice = newPrice;
             
-            // Update Display
-            // Format currency: 350000 -> 350.000đ
             priceDisplay.textContent = new Intl.NumberFormat('vi-VN').format(newPrice) + 'đ';
-            
-            // Update hidden input if needed for form submission
-            // document.getElementById('selected-size').value = this.innerText;
         });
     });
 
@@ -73,37 +67,92 @@ document.addEventListener('DOMContentLoaded', function() {
     tabBtns.forEach(btn => {
         btn.addEventListener('click', function() {
             const targetId = this.getAttribute('data-tab');
-            
-            // Remove active
             tabBtns.forEach(b => b.classList.remove('active'));
             tabContents.forEach(c => c.classList.remove('active'));
-            
-            // Add active
             this.classList.add('active');
             document.getElementById(targetId).classList.add('active');
         });
     });
 
-    // 5. Add to Cart Animation
+    // 5. Add to Cart Logic (AJAX)
     const addToCartBtn = document.querySelector('.btn-add-cart');
     
-    addToCartBtn.addEventListener('click', function(e) {
-        // Prevent default only if it's an anchor, but here it's likely a button in a form
-        // If ajax, prevent default.
-        e.preventDefault(); 
-        
-        const originalText = this.innerHTML;
-        this.innerHTML = '<i class="fas fa-check"></i> Đã thêm vào giỏ';
-        this.style.background = '#4CAF50';
-        
-        // Show notification (Mockup)
-        alert("Đã thêm sản phẩm vào giỏ hàng thành công!");
-        
-        // Revert style after 2 seconds
-        setTimeout(() => {
-            this.innerHTML = originalText;
-            this.style.background = '';
-        }, 2000);
-    });
+    if (addToCartBtn) {
+        addToCartBtn.addEventListener('click', function(e) {
+            e.preventDefault(); 
+            
+            const productId = document.getElementById('product-id').value;
+            const productName = document.getElementById('product-name').value;
+            const productImage = document.getElementById('product-image').value;
+            const quantity = parseInt(qtyInput.value);
+            
+            // Get selected size
+            let selectedSize = null;
+            const activeSizeBtn = document.querySelector('.size-btn.active');
+            
+            // Calculate price based on size or default
+            let price = currentPrice;
+            if(activeSizeBtn) {
+                selectedSize = activeSizeBtn.innerText;
+                price = parseInt(activeSizeBtn.getAttribute('data-price'));
+            } else if (priceDisplay) {
+                 // Fallback if no size buttons but price exists
+                 price = parseInt(priceDisplay.innerText.replace(/\D/g, ''));
+            }
+
+            // AJAX Request
+            const formData = new FormData();
+            formData.append('action', 'add_to_cart');
+            formData.append('product_id', productId);
+            formData.append('name', productName);
+            formData.append('price', price);
+            formData.append('image', productImage);
+            formData.append('quantity', quantity);
+            if(selectedSize) formData.append('size', selectedSize);
+
+            // Change button state
+            const originalText = addToCartBtn.innerHTML;
+            addToCartBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang thêm...';
+            addToCartBtn.disabled = true;
+
+            fetch('index.php?page=cart_action', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    addToCartBtn.innerHTML = '<i class="fas fa-check"></i> Đã thêm vào giỏ';
+                    addToCartBtn.style.background = '#4CAF50';
+                    
+                    // Update Cart badge if exists (optional implementation later)
+                    // Update Cart badge instantly
+                    const cartBadges = document.querySelectorAll('.cart-badge');
+                    cartBadges.forEach(badge => {
+                        badge.innerText = data.cart_count;
+                        // Add a small bounce animation
+                        badge.style.transform = 'scale(1.2)';
+                        setTimeout(() => badge.style.transform = 'scale(1)', 200);
+                    });
+
+                    setTimeout(() => {
+                        addToCartBtn.innerHTML = originalText;
+                        addToCartBtn.style.background = '';
+                        addToCartBtn.disabled = false;
+                    }, 2000);
+                } else {
+                    alert('Có lỗi xảy ra: ' + data.message);
+                    addToCartBtn.innerHTML = originalText;
+                    addToCartBtn.disabled = false;
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert('Lỗi kết nối!');
+                addToCartBtn.innerHTML = originalText;
+                addToCartBtn.disabled = false;
+            });
+        });
+    }
 
 });

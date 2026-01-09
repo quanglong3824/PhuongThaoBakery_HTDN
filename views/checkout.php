@@ -1,28 +1,49 @@
 <?php
-// Mock Cart Data for Checkout
-$cart_items = [
-    [
-        'id' => 1,
-        'name' => 'Dâu Tây Kem Tươi',
-        'price' => 350000,
-        'quantity' => 1,
-        'image' => 'https://plus.unsplash.com/premium_photo-1672192166373-3112bd260384?q=80&w=200&auto=format&fit=crop'
-    ],
-    [
-        'id' => 2,
-        'name' => 'Socola Hạnh Nhân',
-        'price' => 420000,
-        'quantity' => 1,
-        'image' => 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?q=80&w=200&auto=format&fit=crop'
-    ]
-];
+// views/checkout.php
 
+// Ensure cart exists and is not empty
+if (empty($_SESSION['cart'])) {
+    echo "<script>window.location.href='index.php?page=cart';</script>";
+    exit;
+}
+
+$cart_items = $_SESSION['cart'];
 $subtotal = 0;
 foreach ($cart_items as $item) {
     $subtotal += $item['price'] * $item['quantity'];
 }
 $default_shipping = 30000;
 $total = $subtotal + $default_shipping;
+
+// User Data for Pre-filling
+$user_name = '';
+$user_phone = '';
+$user_email = '';
+$user_address = '';
+
+if (isset($_SESSION['user_id'])) {
+    $user_name = $_SESSION['full_name'] ?? '';
+    // Fetch more details if needed from DB, but session is faster if available
+    if (isset($conn)) {
+        $stmt = $conn->prepare("SELECT email, phone FROM users WHERE id = :id");
+        $stmt->execute(['id' => $_SESSION['user_id']]);
+        $u = $stmt->fetch();
+        if ($u) {
+            $user_email = $u['email'];
+            $user_phone = $u['phone'];
+        }
+
+        // Fetch default address
+        $stmt_addr = $conn->prepare("SELECT recipient_name, phone, address FROM user_addresses WHERE user_id = :id AND is_default = 1");
+        $stmt_addr->execute(['id' => $_SESSION['user_id']]);
+        $addr = $stmt_addr->fetch();
+        if ($addr) {
+            $user_name = $addr['recipient_name'];
+            $user_phone = $addr['phone'];
+            $user_address = $addr['address'];
+        }
+    }
+}
 ?>
 
 <!-- Load Checkout Assets -->
@@ -33,7 +54,8 @@ $total = $subtotal + $default_shipping;
         <h1 class="section-title">Thanh Toán</h1>
     </div>
 
-    <form action="index.php?page=order_success&order_id=ORD-2026-001" method="POST" class="checkout-layout">
+    <form action="index.php?page=process_checkout" method="POST" class="checkout-layout" id="checkout-form">
+        <input type="hidden" name="action" value="place_order">
 
         <!-- Left Column: Information Steps -->
         <div class="checkout-steps">
@@ -48,20 +70,24 @@ $total = $subtotal + $default_shipping;
                 <div class="form-grid">
                     <div class="form-group">
                         <label class="form-label">Họ và tên *</label>
-                        <input type="text" class="form-input" name="fullname" placeholder="Nguyễn Văn A" required>
+                        <input type="text" class="form-input" name="fullname" placeholder="Nguyễn Văn A"
+                            value="<?php echo htmlspecialchars($user_name); ?>" required>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Số điện thoại *</label>
-                        <input type="tel" class="form-input" name="phone" placeholder="090 123 4567" required>
+                        <input type="tel" class="form-input" name="phone" placeholder="090 123 4567"
+                            value="<?php echo htmlspecialchars($user_phone); ?>" required>
                     </div>
                     <div class="form-group full-width">
                         <label class="form-label">Địa chỉ email</label>
-                        <input type="email" class="form-input" name="email" placeholder="example@email.com">
+                        <input type="email" class="form-input" name="email" placeholder="example@email.com"
+                            value="<?php echo htmlspecialchars($user_email); ?>">
                     </div>
                     <div class="form-group full-width">
                         <label class="form-label">Địa chỉ nhận hàng *</label>
                         <input type="text" class="form-input" name="address"
-                            placeholder="Số nhà, tên đường, phường/xã, quận/huyện..." required>
+                            placeholder="Số nhà, tên đường, phường/xã, quận/huyện..."
+                            value="<?php echo htmlspecialchars($user_address); ?>" required>
                     </div>
                     <div class="form-group full-width">
                         <label class="form-label">Ghi chú đơn hàng (Tùy chọn)</label>
@@ -154,6 +180,9 @@ $total = $subtotal + $default_shipping;
                                 <h4 style="color: var(--text-color);">
                                     <?php echo $item['name']; ?>
                                 </h4>
+                                <?php if (isset($item['size'])): ?>
+                                    <small><?php echo $item['size']; ?></small><br>
+                                <?php endif; ?>
                                 <span>
                                     <?php echo $item['quantity']; ?> x
                                     <?php echo number_format($item['price'], 0, ',', '.'); ?>đ
@@ -186,7 +215,7 @@ $total = $subtotal + $default_shipping;
 
                 <div class="summary-row total">
                     <span>Tổng cộng</span>
-                    <span id="checkout-total" data-amount="<?php echo $total; ?>">
+                    <span id="checkout-total" data-subtotal="<?php echo $subtotal; ?>">
                         <?php echo number_format($total, 0, ',', '.'); ?>đ
                     </span>
                 </div>
@@ -199,8 +228,7 @@ $total = $subtotal + $default_shipping;
                 </label>
 
                 <button type="submit" class="btn-checkout-submit">
-                    ĐẶT HÀNG NGAY (
-                    <?php echo count($cart_items); ?>)
+                    ĐẶT HÀNG NGAY (<?php echo count($cart_items); ?>)
                 </button>
             </div>
         </div>
